@@ -5,14 +5,13 @@ spring:
   application:
     name: problem-detection-service
 
-  # Add MySQL Configuration
+  # ADD MySQL to your existing configuration
   datasource:
-    url: jdbc:mysql://localhost:3306/leetcode_tracker
+    url: jdbc:mysql://localhost:3306/leetcode_tracker?createDatabaseIfNotExist=true
     username: root
     password: yourpassword
     driver-class-name: com.mysql.cj.jdbc.Driver
 
-  # Add JPA Configuration
   jpa:
     hibernate:
       ddl-auto: update
@@ -44,7 +43,7 @@ app:
   kafka:
     topics:
       problemDetected: problem-detected
-      # Add new topics for session events
+      # EXTEND with session tracking topics
       sessionStarted: session-started
       sessionProgress: session-progress
       sessionSubmitted: session-submitted

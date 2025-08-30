@@ -1,12 +1,13 @@
-package ai.dsa.helper.problem_detection_service.model;
+package ai.dsa.helper.model;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
-import org.hibernate.annotations.Type;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CodingSessionEvent {
+public class SessionEvent {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,23 +37,18 @@ public class CodingSessionEvent {
     private String sessionId;
 
     @Column(name = "event_data", columnDefinition = "JSON")
-    @Type(type = "json")
+    @JdbcTypeCode(SqlTypes.JSON)
     @JsonRawValue
     private String eventData;
 
-    @Column(name = "timestamp", nullable = false)
-    private LocalDateTime timestamp = LocalDateTime.now();
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
-    public CodingSessionEvent(String eventType, String userId, String problemId, String platform, String eventData) {
-        this.eventType = eventType;
-        this.userId = userId;
-        this.problemId = problemId;
-        this.platform = platform;
-        this.eventData = eventData;
-        this.sessionId = generateSessionId(userId, problemId);
-    }
-
-    private String generateSessionId(String userId, String problemId) {
-        return userId + "_" + problemId + "_" + System.currentTimeMillis();
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        if (sessionId == null && userId != null && problemId != null) {
+            sessionId = userId + "_" + problemId + "_" + System.currentTimeMillis();
+        }
     }
 }
